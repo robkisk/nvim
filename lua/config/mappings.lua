@@ -124,10 +124,12 @@ end, { desc = "Live preview (browser, md/html/adoc/svg)" })
 map("n", "<Leader>mL", "<cmd>LivePreview close<cr>", { desc = "Live preview: stop server" })
 -- Read this file in mdd (mddog) in a floating Rex pane; q quits mdd and closes the pane.
 -- Rex's CLI only tiles, so this calls the session.new_layer API, with the bounds that
--- ~/.config/rex/zellij.lua gives new floats. Saves first: mdd reads the file from disk
+-- ~/.config/rex/panes.lua gives new floats. Saves first: mdd reads the file from disk
 map("n", "<Leader>md", function()
 	local file = vim.api.nvim_buf_get_name(0)
-	local session, block = vim.env.REX_SESSION, vim.env.REX_BLOCK
+	-- Since Rex server preview.23, new terminals set only REX_BLOCK, and a block ID works wherever -s takes a session
+	local block = vim.env.REX_BLOCK
+	local session = vim.env.REX_SESSION or block
 	if vim.fn.filereadable(file) == 0 then
 		vim.notify("Buffer is not a file on disk", vim.log.levels.WARN)
 		return
